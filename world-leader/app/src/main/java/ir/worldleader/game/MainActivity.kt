@@ -441,18 +441,131 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCityGround() {
 @Composable
 private fun BuildingPin(b: Building, locked: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(66.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(if (b.id == "gym") 92.dp else 82.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
-                val c = if (locked) Color(0xFF999996) else b.color
-                val w=size.width; val h=size.height
-                val front=Path().apply { moveTo(w*.18f,h*.40f); lineTo(w*.52f,h*.61f); lineTo(w*.52f,h*.98f); lineTo(w*.18f,h*.77f); close() }
-                val side=Path().apply { moveTo(w*.52f,h*.61f); lineTo(w*.88f,h*.40f); lineTo(w*.88f,h*.77f); lineTo(w*.52f,h*.98f); close() }
-                val roof=Path().apply { moveTo(w*.18f,h*.40f); lineTo(w*.53f,h*.18f); lineTo(w*.88f,h*.40f); lineTo(w*.52f,h*.61f); close() }
-                drawPath(front,c.copy(red=c.red*.82f,green=c.green*.82f,blue=c.blue*.82f))
-                drawPath(side,c.copy(red=c.red*.64f,green=c.green*.64f,blue=c.blue*.64f))
-                drawPath(roof,c)
-                for (r in 0..1) for (col in 0..1) {
-                    drawRect(Color(0xFFFFE8B0),Offset(w*(.25f+col*.13f),h*(.49f+r*.16f)),Size(w*.045f,h*.065f))
+                val base = if (locked) Color(0xFF858987) else b.color
+                val w = size.width
+                val h = size.height
+                fun shade(k: Float) = Color(
+                    (base.red * k).coerceIn(0f, 1f),
+                    (base.green * k).coerceIn(0f, 1f),
+                    (base.blue * k).coerceIn(0f, 1f),
+                    base.alpha
+                )
+                // Every landmark has its own silhouette and architectural details.
+                when (b.id) {
+                    "gym" -> {
+                        // A recognizable open football stadium: oval bowl, stands, pitch, goals and floodlights.
+                        drawOval(Color(0x553B433E), Offset(w*.04f,h*.30f), Size(w*.92f,h*.62f))
+                        drawOval(if (locked) Color(0xFF777B78) else Color(0xFFBAC6C0), Offset(w*.05f,h*.12f), Size(w*.90f,h*.72f))
+                        drawOval(shade(.72f), Offset(w*.12f,h*.20f), Size(w*.76f,h*.57f))
+                        drawOval(if (locked) Color(0xFF858985) else Color(0xFF258D58), Offset(w*.25f,h*.31f), Size(w*.50f,h*.34f))
+                        drawRect(Color(0xFFE9E6D4), Offset(w*.27f,h*.32f), Size(w*.46f,h*.32f), style=Stroke(width=h*.012f))
+                        drawLine(Color(0xFFE9E6D4), Offset(w*.50f,h*.32f), Offset(w*.50f,h*.64f), strokeWidth=h*.012f)
+                        drawCircle(Color(0xFFE9E6D4), h*.055f, Offset(w*.50f,h*.48f), style=Stroke(width=h*.009f))
+                        drawRect(Color(0xFFE9E6D4), Offset(w*.27f,h*.42f), Size(w*.07f,h*.12f), style=Stroke(width=h*.009f))
+                        drawRect(Color(0xFFE9E6D4), Offset(w*.66f,h*.42f), Size(w*.07f,h*.12f), style=Stroke(width=h*.009f))
+                        for (i in 0..7) {
+                            val yy=h*(.22f+i*.055f)
+                            drawArc(shade(if(locked) .95f else .82f), 200f, 140f, false, Offset(w*.13f,yy), Size(w*.74f,h*.28f), style=Stroke(width=h*.012f))
+                        }
+                        for (i in 0..2) {
+                            val x=w*(.20f+i*.30f)
+                            drawLine(Color(0xFF555D61),Offset(x,h*.06f),Offset(x,h*.18f),strokeWidth=w*.012f)
+                            drawRect(Color(0xFFFFF4C2),Offset(x-w*.035f,h*.045f),Size(w*.07f,h*.035f))
+                        }
+                        drawRect(Color(0xFF3A4445),Offset(w*.43f,h*.75f),Size(w*.14f,h*.09f))
+                    }
+                    "school" -> {
+                        // School campus with central entrance, classrooms, playground and flag.
+                        drawRoundRect(Color(0x553B433E),Offset(w*.08f,h*.35f),Size(w*.84f,h*.56f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.04f,h*.04f))
+                        drawRect(shade(.74f),Offset(w*.12f,h*.34f),Size(w*.76f,h*.48f))
+                        drawRect(base,Offset(w*.18f,h*.22f),Size(w*.64f,h*.48f))
+                        drawPath(Path().apply { moveTo(w*.14f,h*.23f); lineTo(w*.50f,h*.04f); lineTo(w*.86f,h*.23f); close() },shade(.82f))
+                        for(r in 0..2) for(col in 0..4) drawRect(Color(0xFFBFE5EB),Offset(w*(.23f+col*.12f),h*(.32f+r*.09f)),Size(w*.065f,h*.055f))
+                        drawRect(Color(0xFF6D4938),Offset(w*.45f,h*.53f),Size(w*.11f,h*.17f))
+                        drawRect(Color(0xFF79B96E),Offset(w*.06f,h*.76f),Size(w*.88f,h*.13f))
+                        drawRect(Color(0xFFD85D4D),Offset(w*.68f,h*.78f),Size(w*.22f,h*.09f))
+                        drawLine(Color.White,Offset(w*.79f,h*.78f),Offset(w*.79f,h*.87f),strokeWidth=h*.008f)
+                        drawLine(Ink,Offset(w*.50f,h*.02f),Offset(w*.50f,h*.14f),strokeWidth=w*.012f)
+                        drawRect(Color(0xFFE85B4D),Offset(w*.50f,h*.03f),Size(w*.12f,h*.07f))
+                    }
+                    "hospital" -> {
+                        // Multi-storey medical tower with emergency entrance and red cross.
+                        drawRect(Color(0x553B433E),Offset(w*.08f,h*.29f),Size(w*.84f,h*.65f))
+                        drawRect(shade(.74f),Offset(w*.13f,h*.15f),Size(w*.73f,h*.77f))
+                        drawRect(base,Offset(w*.18f,h*.09f),Size(w*.64f,h*.76f))
+                        drawRect(Color(0xFFBFE7F2),Offset(w*.25f,h*.25f),Size(w*.50f,h*.50f))
+                        for(r in 0..4) for(col in 0..3) drawRect(Color(0xFF6BA7BD),Offset(w*(.28f+col*.115f),h*(.28f+r*.085f)),Size(w*.065f,h*.05f))
+                        drawRect(shade(.82f),Offset(w*.12f,h*.77f),Size(w*.76f,h*.15f))
+                        drawRect(Color(0xFFFCF7EC),Offset(w*.40f,h*.70f),Size(w*.20f,h*.22f))
+                        drawRect(Color(0xFFD83C45),Offset(w*.43f,h*.12f),Size(w*.14f,h*.045f))
+                        drawRect(Color(0xFFD83C45),Offset(w*.475f,h*.065f),Size(w*.05f,h*.15f))
+                        drawRect(Color(0xFFB5DDE9),Offset(w*.68f,h*.82f),Size(w*.22f,h*.05f))
+                    }
+                    "university" -> {
+                        // Campus with an academic clock tower and two wings.
+                        drawRect(shade(.68f),Offset(w*.04f,h*.57f),Size(w*.92f,h*.35f))
+                        drawRect(shade(.83f),Offset(w*.08f,h*.42f),Size(w*.30f,h*.42f))
+                        drawRect(base,Offset(w*.62f,h*.42f),Size(w*.30f,h*.42f))
+                        drawRect(base,Offset(w*.34f,h*.28f),Size(w*.32f,h*.56f))
+                        drawPath(Path().apply { moveTo(w*.30f,h*.29f); lineTo(w*.50f,h*.08f); lineTo(w*.70f,h*.29f); close() },shade(.82f))
+                        drawRect(Color(0xFFE5D2A7),Offset(w*.43f,h*.43f),Size(w*.14f,h*.41f))
+                        drawCircle(Color(0xFFFFE4A2),w*.045f,Offset(w*.50f,h*.19f))
+                        for(r in 0..2) for(col in 0..4) {
+                            drawRect(Color(0xFFBDE0E9),Offset(w*(.12f+col*.16f),h*(.49f+r*.09f)),Size(w*.07f,h*.055f))
+                        }
+                        drawRect(Color(0xFF78A95D),Offset(w*.02f,h*.86f),Size(w*.96f,h*.07f))
+                    }
+                    "government" -> {
+                        // Formal civic building with pediment, columns, stairs and flag.
+                        drawRect(Color(0x553B433E),Offset(w*.07f,h*.48f),Size(w*.86f,h*.45f))
+                        drawRect(shade(.85f),Offset(w*.10f,h*.42f),Size(w*.80f,h*.42f))
+                        drawPath(Path().apply { moveTo(w*.08f,h*.43f); lineTo(w*.50f,h*.12f); lineTo(w*.92f,h*.43f); close() },base)
+                        drawRect(shade(.75f),Offset(w*.08f,h*.42f),Size(w*.84f,h*.07f))
+                        for(i in 0..5) {
+                            val x=w*(.18f+i*.128f)
+                            drawRoundRect(Color(0xFFF0E4C9),Offset(x,h*.49f),Size(w*.055f,h*.32f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.02f))
+                        }
+                        drawRect(shade(.68f),Offset(w*.12f,h*.81f),Size(w*.76f,h*.06f))
+                        drawRect(shade(.82f),Offset(w*.18f,h*.87f),Size(w*.64f,h*.06f))
+                        drawLine(Ink,Offset(w*.82f,h*.04f),Offset(w*.82f,h*.34f),strokeWidth=w*.012f)
+                        drawRect(Color(0xFF4E9B65),Offset(w*.82f,h*.05f),Size(w*.12f,h*.09f))
+                    }
+                    "shop" -> {
+                        // Low retail building with a wide glass facade and striped awning.
+                        drawRect(Color(0x553B433E),Offset(w*.05f,h*.46f),Size(w*.90f,h*.45f))
+                        drawRect(shade(.72f),Offset(w*.10f,h*.34f),Size(w*.80f,h*.53f))
+                        drawRect(base,Offset(w*.10f,h*.24f),Size(w*.80f,h*.60f))
+                        drawRect(Color(0xFF9DD8E4),Offset(w*.16f,h*.48f),Size(w*.68f,h*.30f))
+                        for(i in 0..5) drawLine(Color(0xFF648A91),Offset(w*(.17f+i*.13f),h*.49f),Offset(w*(.17f+i*.13f),h*.77f),strokeWidth=w*.009f)
+                        for(i in 0..6) drawRect(if(i%2==0) Color(0xFFE75E52) else Color(0xFFF6D58D),Offset(w*(.12f+i*.11f),h*.37f),Size(w*.11f,h*.08f))
+                        drawRect(Color(0xFF665347),Offset(w*.42f,h*.64f),Size(w*.16f,h*.20f))
+                    }
+                    "job" -> {
+                        // Modern office tower with glass curtain wall and a separate lobby.
+                        drawRect(Color(0x553B433E),Offset(w*.12f,h*.35f),Size(w*.78f,h*.59f))
+                        drawRect(shade(.68f),Offset(w*.22f,h*.08f),Size(w*.62f,h*.83f))
+                        drawRect(base,Offset(w*.16f,h*.05f),Size(w*.62f,h*.80f))
+                        drawRect(Color(0xFF9BC9D7),Offset(w*.23f,h*.14f),Size(w*.48f,h*.62f))
+                        for(r in 0..5) for(col in 0..3) drawRect(Color(0xFF507C91),Offset(w*(.25f+col*.105f),h*(.17f+r*.095f)),Size(w*.055f,h*.055f))
+                        drawRect(shade(.75f),Offset(w*.33f,h*.78f),Size(w*.28f,h*.12f))
+                    }
+                    "home" -> {
+                        // Detached home with pitched terracotta roof, chimney, front door and garden.
+                        drawRect(Color(0x553B433E),Offset(w*.08f,h*.53f),Size(w*.84f,h*.38f))
+                        drawRect(shade(.78f),Offset(w*.18f,h*.38f),Size(w*.64f,h*.46f))
+                        drawPath(Path().apply { moveTo(w*.10f,h*.40f); lineTo(w*.50f,h*.08f); lineTo(w*.90f,h*.40f); lineTo(w*.80f,h*.46f); lineTo(w*.50f,h*.22f); lineTo(w*.20f,h*.46f); close() },Color(0xFFB84F3F))
+                        drawRect(base,Offset(w*.20f,h*.38f),Size(w*.60f,h*.40f))
+                        drawRect(Color(0xFF9DD5E5),Offset(w*.27f,h*.48f),Size(w*.15f,h*.13f))
+                        drawRect(Color(0xFF9DD5E5),Offset(w*.58f,h*.48f),Size(w*.15f,h*.13f))
+                        drawRect(Color(0xFF694C3B),Offset(w*.43f,h*.60f),Size(w*.15f,h*.18f))
+                        drawRect(Color(0xFF9A5141),Offset(w*.69f,h*.10f),Size(w*.07f,h*.20f))
+                        drawRect(Color(0xFF78AD64),Offset(w*.06f,h*.82f),Size(w*.88f,h*.08f))
+                    }
+                }
+                if (locked) {
+                    drawRect(Color(0x66000000),size=size)
                 }
             }
             if (locked) Icon(Icons.Default.Lock,null,tint=Color.White,modifier=Modifier.align(Alignment.TopEnd).size(17.dp).background(Color.Gray,RoundedCornerShape(50)).padding(2.dp))
