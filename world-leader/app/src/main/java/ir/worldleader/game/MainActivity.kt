@@ -391,7 +391,12 @@ private fun CityPage(
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             Canvas(Modifier.fillMaxSize()) { drawCityGround() }
             buildings().forEach { b ->
-                BuildingPin(b, player.age < b.minAge, Modifier.offset(x = maxWidth*b.x, y = maxHeight*b.y).width((maxWidth*.13f).coerceIn(78.dp,112.dp))) { onBuilding(b) }
+                BuildingPin(
+                    b,
+                    player.age < b.minAge,
+                    Modifier.offset(x = maxWidth*b.x, y = maxHeight*b.y)
+                        .width((maxWidth * if (b.id == "gym") .21f else .13f).coerceIn(if (b.id == "gym") 130.dp else 78.dp, if (b.id == "gym") 190.dp else 112.dp))
+                ) { onBuilding(b) }
             }
             Card(Modifier.align(Alignment.TopCenter).padding(top = 5.dp), colors = CardDefaults.cardColors(containerColor = Color(0xDDFBF0D9)), shape = RoundedCornerShape(12.dp)) {
                 Text(message, Modifier.padding(horizontal = 12.dp, vertical = 5.dp), color = Ink, fontSize = 10.sp, maxLines = 1)
@@ -428,14 +433,43 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCityGround() {
     drawLine(road,Offset(-w*.05f,h*.50f),Offset(w*1.05f,h*.32f),strokeWidth=h*.17f,cap=StrokeCap.Round)
     drawLine(road,Offset(w*.05f,h*.02f),Offset(w*.94f,h*1.04f),strokeWidth=h*.15f,cap=StrokeCap.Round)
     drawLine(road,Offset(w*.05f,h*.91f),Offset(w*.98f,h*.12f),strokeWidth=h*.12f,cap=StrokeCap.Round)
-    drawLine(Color(0xFFF6E9C7),Offset(-w*.05f,h*.50f),Offset(w*1.05f,h*.32f),strokeWidth=h*.007f)
+    // Sidewalk borders and lane markings
+    drawLine(Color(0xFFB7B2A2),Offset(-w*.05f,h*.405f),Offset(w*1.05f,h*.225f),strokeWidth=h*.012f)
+    drawLine(Color(0xFFB7B2A2),Offset(-w*.05f,h*.595f),Offset(w*1.05f,h*.415f),strokeWidth=h*.012f)
+    for (i in 0..13) {
+        val t=i/13f
+        val x=w*(.03f+t*.94f); val y=h*(.495f-t*.18f)
+        drawLine(Color(0xFFFFE9B8),Offset(x,y),Offset(x+w*.018f,y-h*.003f),strokeWidth=h*.008f)
+    }
+    // Two pedestrian crossings.
+    for (i in 0..5) {
+        val x=w*(.43f+i*.018f)
+        drawLine(Color(0xFFF6F0DF),Offset(x,h*.425f),Offset(x+w*.010f,h*.505f),strokeWidth=h*.018f)
+        val x2=w*(.73f+i*.018f)
+        drawLine(Color(0xFFF6F0DF),Offset(x2,h*.355f),Offset(x2+w*.010f,h*.435f),strokeWidth=h*.018f)
+    }
+    // Landscaped park with pond, paved paths and trees.
     drawOval(Color(0xFF79B66E),topLeft=Offset(w*.64f,h*.34f),size=Size(w*.18f,h*.22f))
     drawOval(Color(0xFF65B9D2),topLeft=Offset(w*.70f,h*.40f),size=Size(w*.08f,h*.08f))
+    drawLine(Color(0xFFE9D9B8),Offset(w*.66f,h*.47f),Offset(w*.80f,h*.39f),strokeWidth=h*.012f)
+    drawLine(Color(0xFFE9D9B8),Offset(w*.67f,h*.54f),Offset(w*.78f,h*.48f),strokeWidth=h*.010f)
     for (i in 0..13) {
         val x=w*(.03f+i*.073f); val y=h*(.12f+(i%3)*.30f)
         drawCircle(Color(0xFF4E8A4A),h*.018f,Offset(x,y))
         drawCircle(Color(0xFF93B96F),h*.012f,Offset(x-h*.006f,y-h*.006f))
     }
+    // Small parked cars along the curb.
+    val carColors=listOf(Color(0xFFDA6252),Color(0xFF3D79A8),Color(0xFFF0D27B),Color(0xFFECE9DE))
+    for (i in 0..3) {
+        val x=w*(.20f+i*.065f)
+        val y=h*(.35f-i*.012f)
+        drawRoundRect(carColors[i],Offset(x,y),Size(w*.035f,h*.022f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(h*.008f))
+        drawRoundRect(Color(0xFF9FD2DE),Offset(x+w*.008f,y+h*.003f),Size(w*.018f,h*.009f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(h*.004f))
+    }
+    // Small landscaped plaza.
+    drawRoundRect(Color(0xFFD9C8A6),Offset(w*.31f,h*.72f),Size(w*.17f,h*.12f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(h*.025f))
+    drawCircle(Color(0xFF65B9D2),h*.035f,Offset(w*.395f,h*.78f))
+    drawCircle(Color(0xFFEDE1BF),h*.045f,Offset(w*.395f,h*.78f),style=Stroke(width=h*.009f))
 }
 
 @Composable
